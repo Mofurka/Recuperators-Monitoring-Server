@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: Recuperators Monitoring
+
+
+server:
+  port: 42420
