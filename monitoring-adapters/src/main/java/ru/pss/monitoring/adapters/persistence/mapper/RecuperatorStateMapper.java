@@ -28,6 +28,28 @@ public class RecuperatorStateMapper {
                 .fullPhase(rs.isFullPhase());
 
         return entity.build();
+    }
 
+    public void updateEntity(RecuperatorStateEntity existing, RecuperatorState newData) {
+        existing.setMainSw(newData.isMAIN_SW());
+        existing.setSt1(newData.isST_1());
+        existing.setSt2(newData.isST_2());
+        existing.setSt3(newData.isST_3());
+        existing.setSt4(newData.isST_4());
+        existing.setSt5(newData.isST_5());
+        existing.setSt6(newData.isST_6());
+        existing.setSt7(newData.isST_7());
+        existing.setSt8(newData.isST_8());
+        existing.setAccident(newData.isAccident());
+        existing.setAutoMode(newData.isAutoMode());
+        existing.setDoorSensor(newData.isDoorSensor());
+        existing.setT1(newData.getT1());
+        existing.setT2(newData.getT2());
+        existing.setT3(newData.getT3());
+        existing.setPowerOn(newData.isPowerOn());
+        existing.setOverheat(newData.isOverheat());
+        existing.setFullPhase(newData.isFullPhase());
     }
 }
+
+

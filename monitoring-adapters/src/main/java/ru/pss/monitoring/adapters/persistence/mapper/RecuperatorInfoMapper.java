@@ -12,18 +12,20 @@ public class RecuperatorInfoMapper {
     private final RecuperatorStateMapper recuperatorStateMapper;
 
     public RecuperatorInfoEntity toEntity(InfoRequest request, String id) {
-        var builder = RecuperatorInfoEntity.builder()
+        var entity = RecuperatorInfoEntity.builder()
                 .id(id)
-                .version(request.version().toString());
+                .version(request.version().toString())
+                .build();
 
         if (request.meterValue() != null) {
-            builder.meterValue(meterValueMapper.toEntity(request.meterValue()));
+            entity.setMeterValue(meterValueMapper.toEntity(request.meterValue()));
         }
 
         if (request.recuperatorValue() != null) {
-            builder.recuperatorState(recuperatorStateMapper.toEntity(request.recuperatorValue()));
+            entity.setRecuperatorState(recuperatorStateMapper.toEntity(request.recuperatorValue()));
         }
-        return builder.build();
+
+        return entity;
     }
 }
 

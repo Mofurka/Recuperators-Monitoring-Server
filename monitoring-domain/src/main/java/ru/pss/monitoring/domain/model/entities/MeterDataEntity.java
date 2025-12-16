@@ -67,6 +67,30 @@ public class MeterDataEntity {
     @Builder.Default
     private List<PhaseDataEntity> phases = new ArrayList<>();
 
+    /**
+     * Добавляет PhaseData и устанавливает двунаправленную связь
+     */
+    public void addPhaseData(PhaseDataEntity phaseData) {
+        if (phaseData == null) {
+            return;
+        }
+        phases.add(phaseData);
+        phaseData.setMeterData(this);
+    }
+
+    /**
+     * Устанавливает список PhaseData и связывает каждый с этим MeterData
+     */
+    public void setPhases(List<PhaseDataEntity> phases) {
+        if (this.phases == null) {
+            this.phases = new ArrayList<>();
+        }
+        this.phases.clear();
+        if (phases != null) {
+            phases.forEach(this::addPhaseData);
+        }
+    }
+
     public enum MeterType {
         INPUT,
         OUTPUT

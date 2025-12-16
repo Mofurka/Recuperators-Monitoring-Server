@@ -5,7 +5,6 @@ import org.springframework.stereotype.Component;
 import ru.pss.monitoring.domain.model.entities.MeterDataEntity;
 import ru.pss.monitoring.domain.model.recuperator.meter_value.MeterData;
 
-import java.util.List;
 
 @Component
 @RequiredArgsConstructor
@@ -17,10 +16,13 @@ public class MeterDataMapper {
                 .sumActivePower(md.sumActivePower())
                 .sumReactivePower(md.sumReactivePower())
                 .totalPower(md.totalPower())
-                .cosPhiSum(md.cosPhiSum());
-                if (md.phases() != null) {
-                    entity.phases(phaseDataMapper.toEntityList(md.phases()));
-                }
-        return entity.build();
+                .cosPhiSum(md.cosPhiSum())
+                .build();
+
+        if (md.phases() != null) {
+            entity.setPhases(phaseDataMapper.toEntityList(md.phases()));
+        }
+
+        return entity;
     }
 }

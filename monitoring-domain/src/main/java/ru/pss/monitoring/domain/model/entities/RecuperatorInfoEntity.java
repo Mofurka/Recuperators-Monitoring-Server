@@ -58,5 +58,25 @@ public class RecuperatorInfoEntity {
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
     }
+
+    public void setMeterValue(MeterValueEntity meterValue) {
+        if (this.meterValue != null) {
+            this.meterValue.setRecuperatorInfo(null);
+        }
+        this.meterValue = meterValue;
+        if (meterValue != null) {
+            meterValue.setRecuperatorInfo(this);
+        }
+    }
+
+    public void setRecuperatorState(RecuperatorStateEntity recuperatorState) {
+        if (this.recuperatorState != null) {
+            this.recuperatorState.setRecuperatorInfo(null);
+        }
+        this.recuperatorState = recuperatorState;
+        if (recuperatorState != null) {
+            recuperatorState.setRecuperatorInfo(this);
+        }
+    }
 }
 
