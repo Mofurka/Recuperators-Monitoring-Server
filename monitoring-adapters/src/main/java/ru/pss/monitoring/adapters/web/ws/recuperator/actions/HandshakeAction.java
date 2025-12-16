@@ -17,8 +17,8 @@ public class HandshakeAction extends TypedActionHandler<HandshakeRequest, Handsh
     private final HandshakeUseCase handshakeUseCase;
 
     @Override
-    public String action() {
-        return "HANDSHAKE";
+    public Actions action() {
+        return Actions.HANDSHAKE;
     }
 
     @Override

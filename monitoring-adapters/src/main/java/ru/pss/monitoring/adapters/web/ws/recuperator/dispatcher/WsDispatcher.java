@@ -3,6 +3,7 @@ package ru.pss.monitoring.adapters.web.ws.recuperator.dispatcher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import ru.pss.monitoring.adapters.web.ws.recuperator.actions.Actions;
 import ru.pss.monitoring.adapters.web.ws.recuperator.handler.WsActionHandler;
 import ru.pss.monitoring.adapters.web.ws.recuperator.session.WsClientContext;
 import ru.pss.monitoring.adapters.web.ws.recuperator.protocol.WsEnvelope;
@@ -18,7 +19,7 @@ import java.util.stream.Collectors;
 public class WsDispatcher {
     private final Logger log = LoggerFactory.getLogger(this.getClass());
     private final ObjectMapper mapper;
-    private final Map<String, WsActionHandler<?, ?>> handlers;
+    private final Map<Actions, WsActionHandler<?, ?>> handlers;
 
     public WsDispatcher(ObjectMapper mapper, List<WsActionHandler<?, ?>> list) {
         this.mapper = mapper;

@@ -18,8 +18,8 @@ public class InfoAction extends TypedActionHandler<InfoRequest, InfoResponse> {
     private final InfoUseCase infoUseCase;
 
     @Override
-    public String action() {
-        return "INFO";
+    public Actions action() {
+        return Actions.INFO;
     }
 
     @Override
