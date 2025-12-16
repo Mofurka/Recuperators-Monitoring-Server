@@ -11,6 +11,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Component
@@ -23,8 +24,8 @@ public class WsDispatcher {
         this.mapper = mapper;
         this.handlers = list.stream().collect(Collectors.toMap(
                 WsActionHandler::action,
-                h -> h,
-                (a, b) -> { throw new IllegalStateException("Dublicate!: " + a.action()); }
+                Function.identity(),
+                (a, b) -> { throw new IllegalStateException("Dublяcate!: " + a.action()); }
         ));
         log.info("-".repeat(50));
         log.info("WS Dispatcher initialized with actions: {}", handlers.keySet());

@@ -1,4 +1,4 @@
-package ru.pss.monitoring.adapters.web.ws.recuperator.actions.handshake;
+package ru.pss.monitoring.adapters.web.ws.recuperator.actions;
 
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;

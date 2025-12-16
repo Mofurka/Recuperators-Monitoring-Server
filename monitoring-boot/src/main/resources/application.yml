@@ -1,6 +1,15 @@
 spring:
   application:
     name: Recuperators Monitoring
+  datasource:
+    url: jdbc:postgresql://localhost:5432/monitoring
+    username: postgres
+    password: 262uzAUp1ogsbO7yYv7bk7ou7YEvbq0y
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: create
+    open-in-view: false
 
 
 server:
