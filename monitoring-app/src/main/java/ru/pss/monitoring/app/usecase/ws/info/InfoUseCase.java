@@ -4,6 +4,9 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import ru.pss.monitoring.domain.model.ws.InfoRequest;
+import ru.pss.monitoring.domain.model.ws.InfoResponse;
+import ru.pss.monitoring.domain.ports.RecuperatorInfoPort;
 
 @Service
 @RequiredArgsConstructor

@@ -14,6 +14,4 @@ public class UserController {
     public String testEndpoint() {
         return "User service is up and running!";
     }
-
-
 }

@@ -12,5 +12,7 @@ public record MeterData (
     double totalPower,        // Полная энергия в Вт
     double cosPhiSum,         // Суммарный косинус фи
     Phases phases            // L1, L2, L3
-) {}
+) {
+
+}
 

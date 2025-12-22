@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.boot.info.BuildProperties;
 import org.springframework.stereotype.Service;
 import ru.pss.monitoring.domain.model.version.Version;
+import ru.pss.monitoring.domain.model.ws.HandshakeRequest;
+import ru.pss.monitoring.domain.model.ws.HandshakeResponse;
 
 @Service
 @RequiredArgsConstructor

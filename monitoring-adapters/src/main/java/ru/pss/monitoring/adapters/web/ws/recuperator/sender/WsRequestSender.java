@@ -17,7 +17,30 @@ import java.util.concurrent.*;
 
 /**
  * Компонент для отправки запросов от сервера к клиенту через WebSocket
- * и ожидания ответов с таймаутом
+ * и ожидания ответов с таймаутом.
+ * <p>
+ * Основные функции:
+ * <ul>
+ *   <li>Отправка запросов клиентам через WebSocket</li>
+ *   <li>Ожидание ответов с настраиваемым таймаутом</li>
+ *   <li>Управление очередью ожидающих ответов</li>
+ *   <li>Обработка таймаутов и отмена запросов</li>
+ * </ul>
+ * <p>
+ * Пример использования:
+ * <pre>{@code
+ * MyResponse response = requestSender.sendAndWait(
+ *     "clientId",
+ *     Actions.GET_STATUS,
+ *     null,
+ *     Duration.ofSeconds(5),
+ *     MyResponse.class
+ * );
+ * }</pre>
+ *
+ * @see WsRequest
+ * @see WsResponse
+ * @see WsRequestException
  */
 @Component
 @RequiredArgsConstructor
@@ -26,22 +49,43 @@ public class WsRequestSender {
     private final ObjectMapper objectMapper;
     private final SessionHolder sessionHolder;
 
-    // Хранилище ожидающих ответов: UUID запроса -> CompletableFuture с ответом
+    /**
+     * Хранилище ожидающих ответов от клиентов.
+     * Ключ: UUID запроса, Значение: CompletableFuture с ответом
+     */
     private final Map<UUID, CompletableFuture<WsResponse<?>>> pendingRequests = new ConcurrentHashMap<>();
 
-    // Пул потоков для таймаутов
+    /**
+     * Пул потоков для обработки таймаутов запросов.
+     * Используется для отмены запросов, которые не получили ответ вовремя.
+     */
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(2);
 
     /**
-     * Отправить запрос клиенту и дождаться ответа
+     * Отправляет запрос клиенту и ожидает ответ с указанным таймаутом.
+     * <p>
+     * Метод блокирует выполнение текущего потока до получения ответа или истечения таймаута.
+     * Автоматически создаёт объект {@link WsRequest} с уникальным UUID.
+     * <p>
+     * Последовательность действий:
+     * <ol>
+     *   <li>Создание объекта запроса с уникальным UUID</li>
+     *   <li>Регистрация запроса в очереди ожидания</li>
+     *   <li>Отправка JSON-сообщения клиенту через WebSocket</li>
+     *   <li>Ожидание ответа с настроенным таймаутом</li>
+     *   <li>Десериализация ответа в требуемый тип</li>
+     * </ol>
      *
-     * @param clientId ID клиента
-     * @param action действие (тип запроса)
-     * @param data данные запроса
-     * @param timeout таймаут ожидания ответа
-     * @param responseType класс ожидаемого типа ответа
-     * @return ответ от клиента
-     * @throws WsRequestException если клиент не найден, таймаут или ошибка
+     * @param <T> тип данных запроса
+     * @param <R> тип данных ответа
+     * @param clientId уникальный идентификатор клиента
+     * @param action действие/команда, которую нужно выполнить (см. {@link Actions})
+     * @param data данные запроса (может быть {@code null})
+     * @param timeout максимальное время ожидания ответа
+     * @param responseType класс для десериализации данных ответа
+     * @return ответ от клиента, десериализованный в указанный тип
+     * @throws WsRequestException если клиент не найден, соединение закрыто,
+     *         истёк таймаут ожидания, клиент вернул ошибку, или произошла ошибка сериализации
      */
     public <T, R> R sendAndWait(String clientId, Actions action, T data, Duration timeout, Class<R> responseType) {
         WsRequest<T> request = WsRequest.<T>builder()
@@ -54,26 +98,37 @@ public class WsRequestSender {
     }
 
     /**
-     * Отправить запрос клиенту и дождаться ответа
+     * Отправляет готовый объект запроса клиенту и ожидает ответ.
+     * <p>
+     * Использует уже созданный объект {@link WsRequest}, что позволяет более гибко
+     * настроить параметры запроса. Метод блокирует выполнение до получения ответа.
+     * <p>
+     * Отличие от {@link #sendAndWait(String, Actions, Object, Duration, Class)}:
+     * позволяет передать уже готовый объект запроса со всеми настройками.
      *
-     * @param clientId ID клиента
-     * @param request объект запроса
-     * @param timeout таймаут ожидания ответа
-     * @param responseType класс ожидаемого типа ответа
-     * @return ответ от клиента
-     * @throws WsRequestException если клиент не найден, таймаут или ошибка
+     * @param <T> тип данных запроса
+     * @param <R> тип данных ответа
+     * @param clientId уникальный идентификатор клиента
+     * @param request объект запроса с настроенными параметрами
+     * @param timeout максимальное время ожидания ответа
+     * @param responseType класс для десериализации данных ответа
+     * @return ответ от клиента, десериализованный в указанный тип
+     * @throws WsRequestException если клиент не найден, соединение закрыто,
+     *         истёк таймаут ожидания, клиент вернул ошибку, или произошла ошибка сериализации
      */
     public <T, R> R sendAndWait(String clientId, WsRequest<T> request, Duration timeout, Class<R> responseType) {
         UUID requestId = request.getUuid();
         CompletableFuture<WsResponse<?>> future = new CompletableFuture<>();
 
+        // Регистрируем запрос в очереди ожидания ответа
         pendingRequests.put(requestId, future);
 
         try {
-            // Отправляем запрос клиенту
+            // Сериализуем запрос в JSON и отправляем клиенту через WebSocket
             String json = objectMapper.writeValueAsString(request);
             boolean sent = sessionHolder.sendToClient(clientId, json);
 
+            // Проверяем, что клиент найден и сообщение отправлено
             if (!sent) {
                 pendingRequests.remove(requestId);
                 throw new WsRequestException("Client not found or session closed: " + clientId);
@@ -81,7 +136,7 @@ public class WsRequestSender {
 
             log.debug("Request sent to client {}: action={}, uuid={}", clientId, request.getAction(), requestId);
 
-            // Устанавливаем таймаут
+            // Устанавливаем задачу для обработки таймаута
             ScheduledFuture<?> timeoutTask = scheduler.schedule(() -> {
                 CompletableFuture<WsResponse<?>> f = pendingRequests.remove(requestId);
                 if (f != null && !f.isDone()) {
@@ -89,16 +144,16 @@ public class WsRequestSender {
                 }
             }, timeout.toMillis(), TimeUnit.MILLISECONDS);
 
-            // Ждём ответа
+            // Блокируем поток и ждём ответа от клиента
             WsResponse<?> response = future.get(timeout.toMillis() + 100, TimeUnit.MILLISECONDS);
             timeoutTask.cancel(false);
 
-            // Обрабатываем ответ
+            // Проверяем статус ответа от клиента
             if (response.getStatus() == WsResponse.Status.ERROR) {
                 throw new WsRequestException("Client returned error: " + response.getData());
             }
 
-            // Конвертируем данные в нужный тип
+            // Десериализуем данные ответа в требуемый тип
             if (response.getData() == null) {
                 return null;
             }
@@ -123,10 +178,16 @@ public class WsRequestSender {
     }
 
     /**
-     * Обработать ответ от клиента на запрос сервера
-     * Вызывается из SocketMessageHandler когда приходит WsResponse
+     * Обрабатывает ответ от клиента на запрос сервера.
+     * <p>
+     * Вызывается из {@code SocketMessageHandler} когда приходит {@link WsResponse}.
+     * Находит соответствующий ожидающий запрос по UUID и завершает его,
+     * разблокируя поток, который ждёт ответа в методе {@link #sendAndWait}.
+     * <p>
+     * Если запрос с указанным UUID не найден в очереди ожидания,
+     * регистрируется предупреждение в логе.
      *
-     * @param response ответ от клиента
+     * @param response ответ от клиента с UUID запроса, статусом и данными
      */
     public void handleResponse(WsResponse<?> response) {
         UUID requestId = response.getUuid();
@@ -141,18 +202,31 @@ public class WsRequestSender {
     }
 
     /**
-     * Получить количество ожидающих ответов запросов
+     * Возвращает количество запросов, ожидающих ответа от клиентов.
+     * <p>
+     * Полезно для мониторинга состояния системы и выявления проблем
+     * с медленными или зависшими клиентами.
+     *
+     * @return количество запросов в очереди ожидания
      */
     public int getPendingRequestsCount() {
         return pendingRequests.size();
     }
 
     /**
-     * Отменить все ожидающие запросы (например, при закрытии соединения)
+     * Отменяет все ожидающие запросы для указанного клиента.
+     * <p>
+     * Вызывается при закрытии WebSocket-соединения или при обнаружении
+     * недоступности клиента. Все ожидающие запросы завершаются с исключением.
+     * <p>
+     * <strong>Примечание:</strong> Текущая реализация отменяет ВСЕ запросы,
+     * независимо от clientId. В будущем можно добавить связь UUID -> clientId
+     * для более точной фильтрации.
+     *
+     * @param clientId идентификатор клиента (в текущей версии не используется)
      */
     public void cancelPendingRequests(String clientId) {
-        // Отменяем все запросы (в реальности нужно фильтровать по clientId,
-        // но для простоты можно добавить связь UUID -> clientId если нужно)
+        // Отменяем все запросы (в будущем можно добавить фильтрацию по clientId)
         pendingRequests.forEach((uuid, future) -> {
             if (!future.isDone()) {
                 future.completeExceptionally(new WsRequestException("Session closed"));

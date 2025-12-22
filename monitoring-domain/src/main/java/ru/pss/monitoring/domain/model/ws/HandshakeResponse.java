@@ -1,4 +1,4 @@
-package ru.pss.monitoring.app.usecase.ws.handshake;
+package ru.pss.monitoring.domain.model.ws;
 
 import ru.pss.monitoring.domain.model.version.Version;
 

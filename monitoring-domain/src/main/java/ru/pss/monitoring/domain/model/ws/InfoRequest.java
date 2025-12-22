@@ -1,4 +1,4 @@
-package ru.pss.monitoring.app.usecase.ws.info;
+package ru.pss.monitoring.domain.model.ws;
 
 import ru.pss.monitoring.domain.model.recuperator.meter_value.MeterValue;
 import ru.pss.monitoring.domain.model.recuperator.meter_value.RecuperatorState;
