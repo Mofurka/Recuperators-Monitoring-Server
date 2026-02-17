@@ -10,11 +10,6 @@
     <dependencies>
         <dependency>
             <groupId>ru.pss</groupId>
-            <artifactId>monitoring-app</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>ru.pss</groupId>
             <artifactId>monitoring-domain</artifactId>
             <version>${project.version}</version>
         </dependency>

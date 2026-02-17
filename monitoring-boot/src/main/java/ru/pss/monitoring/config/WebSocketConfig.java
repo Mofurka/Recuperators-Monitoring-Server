@@ -7,8 +7,8 @@ import org.springframework.web.socket.config.annotation.EnableWebSocket;
 import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
 import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry;
 import org.springframework.web.socket.server.standard.ServletServerContainerFactoryBean;
-import ru.pss.monitoring.adapters.web.ws.recuperator.interceptor.SocketHandshakeInterceptor;
 import ru.pss.monitoring.adapters.web.ws.recuperator.handler.SocketMessageHandler;
+import ru.pss.monitoring.adapters.web.ws.recuperator.interceptor.SocketHandshakeInterceptor;
 
 import java.time.Duration;
 

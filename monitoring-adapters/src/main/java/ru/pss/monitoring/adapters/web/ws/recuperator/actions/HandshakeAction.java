@@ -6,9 +6,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import ru.pss.monitoring.adapters.web.ws.recuperator.handler.TypedActionHandler;
 import ru.pss.monitoring.adapters.web.ws.recuperator.session.WsClientContext;
+import ru.pss.monitoring.domain.handlers.HandshakeUseCasePort;
 import ru.pss.monitoring.domain.model.ws.HandshakeRequest;
 import ru.pss.monitoring.domain.model.ws.HandshakeResponse;
-import ru.pss.monitoring.app.usecase.ws.handshake.HandshakeUseCase;
 
 /**
  * Обработчик действия HANDSHAKE - рукопожатие при установке соединения.
@@ -23,9 +23,9 @@ import ru.pss.monitoring.app.usecase.ws.handshake.HandshakeUseCase;
  * </ul>
  * <p>
  * Обычно вызывается первым после установки WebSocket-соединения.
- * Делегирует бизнес-логику в {@link HandshakeUseCase}.
+ * Делегирует бизнес-логику в {@link HandshakeUseCasePort}.
  *
- * @see HandshakeUseCase
+ * @see HandshakeUseCasePort
  * @see HandshakeRequest
  * @see HandshakeResponse
  * @see Actions#HANDSHAKE
@@ -38,7 +38,7 @@ public class HandshakeAction extends TypedActionHandler<HandshakeRequest, Handsh
     /**
      * Use case для обработки рукопожатия.
      */
-    private final HandshakeUseCase handshakeUseCase;
+    private final HandshakeUseCasePort handshakeUseCase;
 
     /**
      * Возвращает тип действия, обрабатываемого этим handler'ом.
@@ -53,7 +53,7 @@ public class HandshakeAction extends TypedActionHandler<HandshakeRequest, Handsh
     /**
      * Обрабатывает запрос HANDSHAKE от клиента.
      * <p>
-     * Логирует запрос и передаёт обработку в {@link HandshakeUseCase}.
+     * Логирует запрос и передаёт обработку в {@link HandshakeUseCasePort}.
      * Возвращает ответ с информацией о сервере и подтверждением соединения.
      *
      * @param payload данные рукопожатия от клиента

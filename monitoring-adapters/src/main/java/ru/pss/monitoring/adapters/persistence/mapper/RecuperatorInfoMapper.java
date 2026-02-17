@@ -2,8 +2,8 @@ package ru.pss.monitoring.adapters.persistence.mapper;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import ru.pss.monitoring.domain.model.ws.InfoRequest;
 import ru.pss.monitoring.domain.model.entities.RecuperatorInfoEntity;
+import ru.pss.monitoring.domain.model.ws.InfoRequest;
 
 /**
  * Маппер для преобразования данных информации о рекуператоре.

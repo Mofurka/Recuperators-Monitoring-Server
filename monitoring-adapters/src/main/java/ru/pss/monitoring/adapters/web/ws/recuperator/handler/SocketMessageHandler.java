@@ -10,13 +10,13 @@ import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 import ru.pss.monitoring.adapters.web.ws.recuperator.dispatcher.WsDispatcher;
-import ru.pss.monitoring.adapters.web.ws.recuperator.protocol.WsEnvelope;
 import ru.pss.monitoring.adapters.web.ws.recuperator.dto.WsResponse;
+import ru.pss.monitoring.adapters.web.ws.recuperator.protocol.WsEnvelope;
 import ru.pss.monitoring.adapters.web.ws.recuperator.sender.WsRequestSender;
 import ru.pss.monitoring.adapters.web.ws.recuperator.session.SessionHolder;
 import ru.pss.monitoring.adapters.web.ws.recuperator.session.WsClientContext;
-import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.util.Map;

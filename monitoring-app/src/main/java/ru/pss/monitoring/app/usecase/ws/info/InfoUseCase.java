@@ -4,13 +4,14 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import ru.pss.monitoring.domain.handlers.InfoUseCasePort;
 import ru.pss.monitoring.domain.model.ws.InfoRequest;
 import ru.pss.monitoring.domain.model.ws.InfoResponse;
 import ru.pss.monitoring.domain.ports.RecuperatorInfoPort;
 
 @Service
 @RequiredArgsConstructor
-public class InfoUseCase {
+public class InfoUseCase implements InfoUseCasePort {
     private static final Logger log = LoggerFactory.getLogger(InfoUseCase.class);
 
     private final RecuperatorInfoPort recuperatorInfoPort;
@@ -22,6 +23,7 @@ public class InfoUseCase {
      * @param request данные рекуператора
      * @return пустой ответ
      */
+    @Override
     public InfoResponse handle(String clientId, InfoRequest request) {
         log.info("Processing INFO request for clientId={}, version={}", clientId, request.version());
 

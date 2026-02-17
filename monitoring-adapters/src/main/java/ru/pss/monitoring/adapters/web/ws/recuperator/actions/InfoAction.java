@@ -6,9 +6,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import ru.pss.monitoring.adapters.web.ws.recuperator.handler.TypedActionHandler;
 import ru.pss.monitoring.adapters.web.ws.recuperator.session.WsClientContext;
+import ru.pss.monitoring.domain.handlers.InfoUseCasePort;
 import ru.pss.monitoring.domain.model.ws.InfoRequest;
 import ru.pss.monitoring.domain.model.ws.InfoResponse;
-import ru.pss.monitoring.app.usecase.ws.info.InfoUseCase;
 
 /**
  * Обработчик действия INFO - получение информации о рекуператоре.
@@ -22,10 +22,10 @@ import ru.pss.monitoring.app.usecase.ws.info.InfoUseCase;
  *   <li>Другие параметры работы</li>
  * </ul>
  * <p>
- * Делегирует бизнес-логику в {@link InfoUseCase} согласно принципам
+ * Делегирует бизнес-логику в {@link InfoUseCasePort} согласно принципам
  * Hexagonal Architecture (Ports & Adapters).
  *
- * @see InfoUseCase
+ * @see InfoUseCasePort
  * @see InfoRequest
  * @see InfoResponse
  * @see Actions#INFO
@@ -38,7 +38,7 @@ public class InfoAction extends TypedActionHandler<InfoRequest, InfoResponse> {
     /**
      * Use case для обработки запросов информации о рекуператоре.
      */
-    private final InfoUseCase infoUseCase;
+    private final InfoUseCasePort infoUseCase;
 
     /**
      * Возвращает тип действия, обрабатываемого этим handler'ом.
@@ -53,7 +53,7 @@ public class InfoAction extends TypedActionHandler<InfoRequest, InfoResponse> {
     /**
      * Обрабатывает запрос INFO от клиента.
      * <p>
-     * Логирует запрос и передаёт обработку в {@link InfoUseCase}.
+     * Логирует запрос и передаёт обработку в {@link InfoUseCasePort}.
      * Полученная информация сохраняется в базу данных для дальнейшего анализа.
      *
      * @param payload данные запроса с информацией о рекуператоре
